@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusFind - Lost & Found Portal</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="toastBox" class="toast-box"></div>
+
+  <!-- LOGIN SUCCESS ANIMATION -->
+  <div id="loginLoader" class="login-loader hidden">
+    <div class="loader-card">
+      <div class="checkmark">
+        <svg viewBox="0 0 52 52"><circle class="ck-circle" cx="26" cy="26" r="24" fill="none"/><path class="ck-tick" fill="none" d="M14 27l8 8 16-16"/></svg>
+      </div>
+      <h3>Welcome back!</h3>
+      <p>Loading your dashboard...</p>
+      <div class="loader-bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- ===================== AUTH PAGE ===================== -->
+  <section id="authPage" class="auth-page">
+    <div class="auth-card">
+
+      <div class="auth-left">
+        <div class="slides" id="slides"></div>
+
+        <div class="auth-left-content">
+          <div class="brand"><i class="fa-solid fa-magnifying-glass-location"></i> CampusFind</div>
+          <span class="college-badge"><i class="fa-solid fa-location-dot"></i> <span id="authCollege"></span></span>
+          <h1>Lost something?<br>We'll help you find it.</h1>
+          <p>A smart Lost &amp; Found portal for your college campus. Report an item, add a photo, share the location and call the owner directly.</p>
+          <ul class="auth-points">
+            <li><i class="fa-solid fa-circle-check"></i> OTP secured login</li>
+            <li><i class="fa-solid fa-circle-check"></i> Location &amp; map support</li>
+            <li><i class="fa-solid fa-circle-check"></i> One tap call &amp; WhatsApp</li>
+          </ul>
+          <div class="dots" id="slideDots"></div>
+        </div>
+      </div>
+
+      <div class="auth-right">
+
+        <!-- LOGIN -->
+        <form id="loginForm" class="auth-form active" autocomplete="off">
+          <h2>Login</h2>
+          <p class="sub">Sign in to your account</p>
+
+          <div class="field"><i class="fa-solid fa-user"></i>
+            <input type="text" id="loginId" placeholder="Email or mobile number" required></div>
+          <div class="field"><i class="fa-solid fa-lock"></i>
+            <input type="password" id="loginPass" placeholder="Password" required>
+            <button type="button" class="eye"><i class="fa-solid fa-eye"></i></button></div>
+
+          <div class="row-between">
+            <label class="check"><input type="checkbox" id="rememberMe"> Remember me</label>
+            <a href="#" data-show="forgotForm">Forgot password?</a>
+          </div>
+
+          <button class="btn primary full" type="submit">Login <i class="fa-solid fa-arrow-right"></i></button>
+          <p class="switch">Don't have an account? <a href="#" data-show="registerForm">Register</a></p>
+        </form>
+
+        <!-- REGISTER -->
+        <form id="registerForm" class="auth-form" autocomplete="off">
+          <h2>Create Account</h2>
+          <p class="sub">You will verify your mobile number with an OTP</p>
+
+          <div class="field"><i class="fa-solid fa-id-card"></i>
+            <input type="text" id="regName" placeholder="Full name" required></div>
+          <div class="field"><i class="fa-solid fa-graduation-cap"></i>
+            <input type="text" id="regRoll" placeholder="Roll number / Enrollment no." required></div>
+          <div class="field"><i class="fa-solid fa-envelope"></i>
+            <input type="email" id="regEmail" placeholder="Email" required></div>
+          <div class="field"><i class="fa-solid fa-phone"></i>
+            <input type="tel" id="regPhone" placeholder="Mobile number (10 digits)" maxlength="10" required></div>
+          <div class="field"><i class="fa-solid fa-lock"></i>
+            <input type="password" id="regPass" placeholder="Password (min 6 characters)" required>
+            <button type="button" class="eye"><i class="fa-solid fa-eye"></i></button></div>
+          <div class="strength"><span id="strengthBar"></span></div>
+
+          <button class="btn primary full" type="submit">Send OTP <i class="fa-solid fa-paper-plane"></i></button>
+          <p class="switch">Already have an account? <a href="#" data-show="loginForm">Login</a></p>
+        </form>
+
+        <!-- FORGOT PASSWORD -->
+        <form id="forgotForm" class="auth-form" autocomplete="off">
+          <h2>Forgot Password?</h2>
+          <p class="sub">Enter your email or mobile number and we will send you an OTP</p>
+          <div class="field"><i class="fa-solid fa-user"></i>
+            <input type="text" id="forgotId" placeholder="Email or mobile number" required></div>
+          <button class="btn primary full" type="submit">Send OTP <i class="fa-solid fa-paper-plane"></i></button>
+          <p class="switch"><a href="#" data-show="loginForm"><i class="fa-solid fa-arrow-left"></i> Back to login</a></p>
+        </form>
+
+        <!-- OTP -->
+        <form id="otpForm" class="auth-form" autocomplete="off">
+          <h2>Verify OTP</h2>
+          <p class="sub">A 6 digit OTP was sent to <b id="otpTarget"></b></p>
+          <div class="otp-boxes" id="otpBoxes">
+            <input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric">
+            <input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric">
+          </div>
+          <p class="timer">OTP expires in: <b id="otpTimer">02:00</b></p>
+          <button class="btn primary full" type="submit">Verify OTP <i class="fa-solid fa-shield-halved"></i></button>
+          <p class="switch">Didn't get the OTP? <a href="#" id="resendOtp" class="disabled">Resend OTP</a></p>
+          <p class="switch"><a href="#" data-show="loginForm"><i class="fa-solid fa-arrow-left"></i> Back to login</a></p>
+        </form>
+
+        <!-- RESET PASSWORD -->
+        <form id="resetForm" class="auth-form" autocomplete="off">
+          <h2>New Password</h2>
+          <p class="sub">Set your new password</p>
+          <div class="field"><i class="fa-solid fa-lock"></i>
+            <input type="password" id="newPass" placeholder="New password" required>
+            <button type="button" class="eye"><i class="fa-solid fa-eye"></i></button></div>
+          <div class="field"><i class="fa-solid fa-lock"></i>
+            <input type="password" id="newPass2" placeholder="Confirm new password" required></div>
+          <button class="btn primary full" type="submit">Reset Password <i class="fa-solid fa-key"></i></button>
+        </form>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MAIN APP ===================== -->
+  <div id="appPage" class="app hidden">
+
+    <header class="navbar">
+      <a href="#home" class="brand small"><i class="fa-solid fa-magnifying-glass-location"></i> CampusFind</a>
+      <nav id="navLinks">
+        <a href="#home" class="active">Home</a>
+        <a href="#items">Items</a>
+        <a href="#report">Report</a>
+        <a href="#gallery">Campus</a>
+        <a href="#location">Location</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="nav-right">
+        <button id="themeBtn" class="icon-btn" title="Dark / Light"><i class="fa-solid fa-moon"></i></button>
+        <div class="user-chip"><i class="fa-solid fa-circle-user"></i> <span id="userName">User</span></div>
+        <button id="logoutBtn" class="btn small danger"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        <button id="menuBtn" class="icon-btn menu-btn"><i class="fa-solid fa-bars"></i></button>
+      </div>
+    </header>
+
+    <!-- HOME -->
+    <section id="home" class="hero">
+      <div class="hero-text">
+        <span class="tag"><i class="fa-solid fa-location-dot"></i> <span id="heroCollege"></span></span>
+        <h1>Lost something on campus?<br><span>Find it here.</span></h1>
+        <p>Report your lost belongings or post an item you found, along with a photo, location and contact number.</p>
+        <div class="hero-btns">
+          <a href="#report" class="btn primary"><i class="fa-solid fa-plus"></i> Report Item</a>
+          <a href="#items" class="btn ghost"><i class="fa-solid fa-magnifying-glass"></i> Browse Items</a>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><i class="fa-solid fa-circle-exclamation"></i><h3 id="statLost">0</h3><p>Lost Items</p></div>
+        <div class="stat"><i class="fa-solid fa-hand-holding-heart"></i><h3 id="statFound">0</h3><p>Found Items</p></div>
+        <div class="stat"><i class="fa-solid fa-circle-check"></i><h3 id="statReturned">0</h3><p>Returned</p></div>
+      </div>
+    </section>
+
+    <!-- ITEMS -->
+    <section id="items" class="section">
+      <h2 class="title">Lost &amp; Found <span>Items</span></h2>
+      <div class="filters">
+        <div class="search"><i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="searchInput" placeholder="Search item, place, description..."></div>
+        <select id="filterType"><option value="">All Types</option><option value="lost">Lost</option><option value="found">Found</option></select>
+        <select id="filterCat"><option value="">All Categories</option></select>
+        <select id="filterStatus"><option value="">All Status</option><option value="open">Open</option><option value="returned">Returned</option></select>
+      </div>
+      <div id="itemsGrid" class="grid"></div>
+      <p id="noItems" class="empty hidden"><i class="fa-regular fa-face-sad-tear"></i> No items found.</p>
+    </section>
+
+    <!-- REPORT -->
+    <section id="report" class="section alt">
+      <h2 class="title">Report an <span>Item</span></h2>
+      <form id="itemForm" class="report-form">
+        <div class="type-switch">
+          <label><input type="radio" name="itype" value="lost" checked><span><i class="fa-solid fa-circle-exclamation"></i> I Lost</span></label>
+          <label><input type="radio" name="itype" value="found"><span><i class="fa-solid fa-hand-holding-heart"></i> I Found</span></label>
+        </div>
+
+        <div class="form-grid">
+          <div class="fg"><label>Item name *</label><input type="text" id="iTitle" placeholder="e.g. Black Wallet" required></div>
+          <div class="fg"><label>Category *</label><select id="iCat" required></select></div>
+          <div class="fg"><label>Campus place *</label><select id="iPlace" required></select></div>
+          <div class="fg"><label>Date *</label><input type="date" id="iDate" required></div>
+          <div class="fg"><label>Contact number *</label><input type="tel" id="iPhone" maxlength="10" placeholder="10 digit mobile number" required></div>
+          <div class="fg"><label>Exact landmark</label><input type="text" id="iLandmark" placeholder="e.g. Bench outside the library"></div>
+          <div class="fg full"><label>Description *</label><textarea id="iDesc" rows="3" placeholder="Color, brand, identifying marks, what was inside..." required></textarea></div>
+
+          <div class="fg full">
+            <label>GPS Location (optional)</label>
+            <div class="gps-row">
+              <button type="button" id="gpsBtn" class="btn ghost small"><i class="fa-solid fa-crosshairs"></i> Use my current location</button>
+              <span id="gpsText">Location not set</span>
+            </div>
+          </div>
+
+          <div class="fg full">
+            <label>Photo (optional)</label>
+            <label class="upload" for="iPhoto">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Select a photo
+              <img id="photoPreview" class="hidden" alt="preview">
+            </label>
+            <input type="file" id="iPhoto" accept="image/*" hidden>
+          </div>
+        </div>
+        <button class="btn primary" type="submit"><i class="fa-solid fa-paper-plane"></i> Submit Report</button>
+      </form>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="gallery" class="section">
+      <h2 class="title">Our <span>Campus</span></h2>
+      <div id="galleryGrid" class="gallery"></div>
+    </section>
+
+    <!-- LOCATION -->
+    <section id="location" class="section alt">
+      <h2 class="title">College <span>Location</span></h2>
+      <div class="loc-wrap">
+        <div class="loc-info">
+          <h3 id="locName"></h3>
+          <p><i class="fa-solid fa-location-dot"></i> <span id="locAddress"></span></p>
+          <p><i class="fa-solid fa-phone"></i> <span id="locPhone"></span></p>
+          <p><i class="fa-regular fa-clock"></i> Lost &amp; Found Desk: 9:00 AM - 5:00 PM</p>
+          <div class="hero-btns">
+            <a id="dirBtn" target="_blank" class="btn primary"><i class="fa-solid fa-diamond-turn-right"></i> Get Directions</a>
+            <a id="callDeskBtn" class="btn ghost"><i class="fa-solid fa-phone-volume"></i> Call Help Desk</a>
+          </div>
+        </div>
+        <iframe id="mapFrame" title="College map" loading="lazy"></iframe>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section">
+      <h2 class="title">Contact <span>Us</span></h2>
+      <form id="contactForm" class="contact-form">
+        <input type="text" id="cName" placeholder="Your name" required>
+        <input type="email" id="cEmail" placeholder="Your email" required>
+        <textarea id="cMsg" rows="4" placeholder="Your message" required></textarea>
+        <button class="btn primary" type="submit"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+      </form>
+    </section>
+
+    <footer class="footer">
+      <p>&copy; <span id="year"></span> CampusFind - College Minor Project | Built with <i class="fa-solid fa-heart"></i> &amp;</p>
+    </footer>
+  </div>
+
+  <!-- ITEM MODAL -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose"><i class="fa-solid fa-xmark"></i></button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox" class="modal hidden">
+    <button class="modal-close" id="lbClose"><i class="fa-solid fa-xmark"></i></button>
+    <img id="lbImg" alt="Campus">
+    <p id="lbCap"></p>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html> 
